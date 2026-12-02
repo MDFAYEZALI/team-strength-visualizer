@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Team Profile</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-purple-950 min-h-screen flex items-center justify-center">
+<div class="max-w-5xl w-full px-4 py-10">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-purple-600 via-fuchsia-500 to-pink-500 px-8 py-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-semibold tracking-[0.25em] uppercase text-fuchsia-100 mb-2">
+                    Team Profile · Insights
+                </p>
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3 text-white">
+                    Your Team Strength Map
+                </h1>
+                <p class="text-sm md:text-[15px] text-fuchsia-50 max-w-xl leading-relaxed">
+                    {{ summary }}
+                </p>
+            </div>
+            <div class="md:text-right space-y-1">
+                <p class="text-[11px] text-fuchsia-100 uppercase tracking-wide font-semibold">Members</p>
+                <div class="flex flex-wrap gap-2 md:justify-end">
+                    {% for m in members %}
+                        <span class="px-3 py-1 bg-black/20 text-fuchsia-50 rounded-full text-[11px] font-semibold border border-white/30">
+                            {{ m.name }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 md:px-8 py-7 bg-slate-50">
+            <!-- Team radar + key insights -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Chart -->
+                <div class="md:col-span-2 bg-white rounded-2xl p-4 md:p-6 shadow-md border border-slate-200">
+                    <h2 class="text-sm font-semibold text-slate-800 mb-3 flex items-center justify-between">
+                        Team radar
+                        <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
+                            Average score per strength
+                        </span>
+                    </h2>
+                    <canvas id="teamRadar"
+                            class="max-h-80"
+                            data-team-scores="{{ team_scores | join(',') }}"></canvas>
+                </div>
+
+                <!-- Overall insights -->
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-200 text-slate-800">
+                        <h3 class="text-sm font-semibold mb-2">Key team insights</h3>
+                        <ul class="list-disc list-inside text-xs md:text-sm text-slate-700 space-y-1">
+                            {% for i in insights %}
+                                <li>{{ i }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700 text-xs md:text-sm text-slate-100">
+                        <h3 class="text-sm font-semibold mb-1 text-white">How to use this in your hackathon</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Assign roles based on suggested roles below.</li>
+                            <li>Make sure all key areas are covered: planning, coding, UX, leadership and presentation.</li>
+                            <li>Show this screen in your demo to prove your team roles are intentional.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual member stats + role suggestions -->
+            <div class="mt-6">
+                <h2 class="text-sm md:text-base font-semibold text-slate-800 mb-3">
+                    Individual profiles & suggested roles
+                </h2>
+                <p class="text-xs text-slate-600 mb-4">
+                    Each card shows a member’s self-rated strengths and an automatically suggested role with example tasks.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% for m in members %}
+                        <div class="bg-white rounded-2xl p-4 shadow border border-slate-200 text-slate-800 flex flex-col h-full">
+                            <h3 class="text-sm font-semibold mb-2">
+                                {{ m.name }}
+                            </h3>
+
+                            <!-- Strength scores -->
+                            <ul class="space-y-1 text-xs md:text-sm mb-3">
+                                {% for s in strengths %}
+                                    <li class="flex items-center justify-between">
+                                        <span class="text-slate-600">{{ s }}</span>
+                                        <span class="font-semibold text-slate-900">
+                                            {{ m.score_map[s] }}/5
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+
+                            <!-- Suggested role -->
+                            <div class="mt-auto pt-3 border-t border-slate-200">
+                                <p class="text-[11px] uppercase tracking-wide text-slate-500 font-semibold mb-1">
+                                    Suggested role
+                                </p>
+                                <p class="text-xs md:text-sm font-semibold text-slate-900 mb-1">
+                                    {{ m.primary_role }}
+                                </p>
+                                <ul class="list-disc list-inside text-[11px] md:text-xs text-slate-600 space-y-1 mb-2">
+                                    {% for t in m.primary_tasks %}
+                                        <li>{{ t }}</li>
+                                    {% endfor %}
+                                </ul>
+
+                                {% if m.secondary_roles %}
+                                    <p class="text-[11px] text-slate-500 mt-1">
+                                        Also a good fit for:
+                                        <span class="font-semibold text-slate-700">
+                                            {{ m.secondary_roles | join(', ') }}
+                                        </span>
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Footer actions -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-5 mt-6 border-t border-slate-200">
+                <div class="text-xs text-slate-600">
+                    <p class="font-semibold text-slate-800">Next step for your project:</p>
+                    <p>Lock in roles based on these suggestions and update your task board so everyone knows their responsibilities.</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="/"
+                       class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 transition">
+                        ← Edit team inputs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Labels for radar chart
+    const labels = ["Creativity", "Planning", "Leadership", "Technical", "Communication"];
+
+    // Read scores from data attribute on the canvas
+    const canvas = document.getElementById('teamRadar');
+    const scoresAttr = canvas.dataset.teamScores || '';
+    const data = scoresAttr.split(',').map(x => Number(x.trim()));
+
+    const ctx = canvas.getContext('2d');
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Team Average',
+                data: data,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                r: {
+                    suggestedMin: 0,
+                    suggestedMax: 5,
+                    ticks: { stepSize: 1 },
+                    grid: { color: 'rgba(148, 163, 184, 0.4)' },
+                    angleLines: { color: 'rgba(148, 163, 184, 0.4)' },
+                    pointLabels: { color: '#0f172a', font: { size: 11 } }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true }
+            }
+        }
+    });
+</script>
+</body>
+</html>
